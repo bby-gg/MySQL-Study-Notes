@@ -60,12 +60,12 @@ EXPLAIN SELECT * FROM tb_user WHERE age = 20;
 
 -- ✗ name + status，中间跳过 age → 只能用到 name 这一列
 EXPLAIN SELECT * FROM tb_user WHERE name = '张三' AND status = '1';
--- 预期：key=idx_name_age_status，但 key_len=201，只体现了 name 一列
+-- 预期：key=idx_name_age_status，但 key_len=202，只体现了 name 一列
 
 -- ✗ 范围条件截断：age 用了 >，后面的 status 就用不上
 EXPLAIN SELECT name, age, status FROM tb_user
 WHERE name = '张三' AND age > 20 AND status = '1';
--- 预期：key_len=205，只到 name + age（201 + 4）
+-- 预期：key_len=206，只到 name + age（202 + 4）
 
 
 /* ---------------------------------------------------------------------

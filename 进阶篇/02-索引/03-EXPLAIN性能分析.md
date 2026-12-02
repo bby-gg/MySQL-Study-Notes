@@ -59,18 +59,19 @@ EXPLAIN SELECT name, age FROM tb_user WHERE name = '张三';
 
 | id | type | possible_keys | key | key_len | rows | Extra |
 |:---|:---|:---|:---|:---|:---|:---|
-| 1 | ref | idx_name_age_status | idx_name_age_status | 201 | 1000 | Using index |
+| 1 | ref | idx_name_age_status | idx_name_age_status | 202 | 1000 | Using index |
 
 逐列读：
 
 1. `type=ref` → 走了索引的等值查询，合格。
 2. `key` 有值 → 索引确实用上了，不是白建。
-3. `key_len=201` → 只用到联合索引的第一列 `name`（`VARCHAR(50)` utf8mb4 是 50×4 = 200，再加 varchar 的 1 字节变长标记）。
+3. `key_len=202` → 只用到联合索引的第一列 `name`（`VARCHAR(50)` utf8mb4 是 50×4 = 200，再加 varchar 的 2 字节长度前缀）。
 4. `rows=1000` → 预估扫 1000 行，越小越好。
 5. `Extra=Using index` → 覆盖索引，查询的列都在索引里，**不用回表**。
 
 > 💡 `key_len` 记不住公式没关系，先记：**它变大，说明用到的列变多；它只等于第一列的长度，说明后面的列没参与**。
-
+>
+> 真要算，只记三条：字符按字符集算字节（utf8mb4 是 4）、varchar 的**长度前缀算 2 字节**、可为 NULL 的列再加 1 字节。
 ## 6. 判读四步（固定顺序，别乱）
 
 1. 看 `type` 是不是 `ALL`。
